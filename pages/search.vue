@@ -19,24 +19,33 @@
 </template>
 
 <script>
+import { errorPage, toPage } from '~/utils/tmdb'
+
 export default {
   head() {
     return {
-      title: `${this.$route.query.q}`,
+      title: this.$route.query.q || 'Search',
       titleTemplate: '%s - Movie & Series Search'
     }
   },
   watchQuery: true,
-  async asyncData({ $axios, route, redirect }) {
+  async asyncData({ $axios, route, redirect, error }) {
+    const { q } = route.query
+    if (!q || !String(q).trim()) {
+      return { results: [], page: { page: 1, total_pages: 0 } }
+    }
+    const page = toPage(route.query.page)
+    if (route.query.page !== String(page)) {
+      return redirect(route.path, { ...route.query, page })
+    }
     try {
-      let { q, page } = route.query
-      const response = await $axios.$get(`/search/multi?api_key=${process.env.apiKey}&language=en-US&query=${q}&page=${page}&include_adult=false`)
-      return { 
-        results: response.results.filter(result => result.media_type !== 'person' && result.poster_path !== null), 
+      const response = await $axios.$get(`/search/multi?api_key=${process.env.apiKey}&language=en-US&query=${encodeURIComponent(q)}&page=${page}&include_adult=false`)
+      return {
+        results: response.results.filter(result => result.media_type !== 'person' && result.poster_path !== null),
         page: response
       }
     } catch (err) {
-      redirect('/error')
+      error(errorPage(err))
     }
   }
 }

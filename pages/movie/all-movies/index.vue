@@ -23,6 +23,8 @@
 </template>
 
 <script>
+import { MOVIE_LISTS, errorPage, toPage } from '~/utils/tmdb'
+
 export default {
   head() {
     return {
@@ -31,16 +33,27 @@ export default {
   },
   data() {
     return {
-      based_on: this.$route.query.based
+      based_on: this.$route.query.based || 'popular'
     }
   },
   watchQuery: true,
-  async asyncData({ $axios, route }) {
-    let { based, page } = route.query
-    const response = await $axios.$get(`/movie/${based}?api_key=${process.env.apiKey}&language=en-US&page=${page}`)
-    return { 
-      movies: response.results.filter(movie => movie.poster_path !== null),
-      page: response
+  async asyncData({ $axios, route, redirect, error }) {
+    const based = route.query.based || 'popular'
+    const page = toPage(route.query.page)
+    if (route.query.based !== based || route.query.page !== String(page)) {
+      return redirect(route.path, { ...route.query, based, page })
+    }
+    if (!MOVIE_LISTS.includes(based)) {
+      return error({ statusCode: 404, message: 'Unknown list' })
+    }
+    try {
+      const response = await $axios.$get(`/movie/${based}?api_key=${process.env.apiKey}&language=en-US&page=${page}`)
+      return {
+        movies: response.results.filter(movie => movie.poster_path !== null),
+        page: response
+      }
+    } catch (err) {
+      error(errorPage(err))
     }
   },
   methods: {

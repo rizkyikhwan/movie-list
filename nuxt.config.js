@@ -1,3 +1,11 @@
+import crypto from 'crypto'
+
+// Webpack 4 hashes with md4, which the OpenSSL 3 in Node 17+ no longer ships.
+// Only this process is patched, so keep build.parallel/thread-loader off.
+const createHash = crypto.createHash
+crypto.createHash = (algorithm, options) =>
+  createHash(algorithm === 'md4' ? 'sha256' : algorithm, options)
+
 export default {
   // Global page headers: https://go.nuxtjs.dev/config-head
   head: {
@@ -44,7 +52,8 @@ export default {
 
   // Plugins to run before rendering page: https://go.nuxtjs.dev/config-plugins
   plugins: [
-    { src: '~plugins/swiper.js' }
+    { src: '~plugins/swiper.js' },
+    { src: '~plugins/axios.js' }
   ],
 
   // Auto import components: https://go.nuxtjs.dev/config-components

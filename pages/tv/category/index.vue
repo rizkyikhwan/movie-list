@@ -24,6 +24,10 @@
 </template>
 
 <script>
+import { errorPage, toPage } from '~/utils/tmdb'
+
+const DEFAULT_GENRE = '10759'
+
 export default {
   head() {
     return {
@@ -35,19 +39,28 @@ export default {
       tv_series: [],
       page: {},
       categorys: [],
-      category: this.$route.query.genre,
+      category: this.$route.query.genre || DEFAULT_GENRE,
     }
   },
   watchQuery: true,
-  async asyncData({ $axios, route }) {
-    let { genre, page } = route.query
-    const category = await $axios.$get(
-      `/genre/tv/list?api_key=${process.env.apiKey}&language=en-US`,
-      { progress: false }
-    )
-    const series = await $axios.$get(
-      `/discover/tv?api_key=${process.env.apiKey}&language=en-US&with_genres=${genre}&page=${page}`
-    )
+  async asyncData({ $axios, route, redirect, error }) {
+    const genre = route.query.genre || DEFAULT_GENRE
+    const page = toPage(route.query.page)
+    if (route.query.genre !== genre || route.query.page !== String(page)) {
+      return redirect(route.path, { ...route.query, genre, page })
+    }
+    let category, series
+    try {
+      category = await $axios.$get(
+        `/genre/tv/list?api_key=${process.env.apiKey}&language=en-US`,
+        { progress: false }
+      )
+      series = await $axios.$get(
+        `/discover/tv?api_key=${process.env.apiKey}&language=en-US&with_genres=${encodeURIComponent(genre)}&page=${page}`
+      )
+    } catch (err) {
+      return error(errorPage(err))
+    }
     return {
       categorys: category.genres.filter(
         (genre) =>
