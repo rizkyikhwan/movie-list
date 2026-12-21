@@ -34,7 +34,7 @@ export default {
   },
   methods: {
     async getMovies() {
-      const response = await this.$axios.$get(`/movie/${this.based_on}?api_key=${process.env.apiKey}&language=en-US&page=${this.pages}`)
+      const response = await this.$axios.$get(`/movie/${this.based_on}?api_key=${process.env.apiKey}&language=en-US&page=1`)
       this.movies = response.results
     }
   },

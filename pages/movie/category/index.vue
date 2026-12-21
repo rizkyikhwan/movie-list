@@ -21,6 +21,10 @@
 </template>
 
 <script>
+import { errorPage, toPage } from '~/utils/tmdb'
+
+const DEFAULT_GENRE = '28'
+
 export default {
   head() {
     return {
@@ -29,18 +33,26 @@ export default {
   },
   data() {
     return {
-      category: this.$route.query.genre,
+      category: this.$route.query.genre || DEFAULT_GENRE,
     }
   },
   watchQuery: true,
-  async asyncData({ $axios, route}) {
-    let { genre, page } = route.query
-    const category = await $axios.$get(`/genre/movie/list?api_key=${process.env.apiKey}&language=en-US`, { progress: false })
-    const movies = await $axios.$get(`/discover/movie?api_key=${process.env.apiKey}&language=en-US&with_genres=${genre}&page=${page}`)
-    return { 
-      categorys: category.genres.filter(genre => genre.name !== 'Documentary'),
-      movies: movies.results.filter(movie => movie.poster_path !== null),
-      page: movies
+  async asyncData({ $axios, route, redirect, error }) {
+    const genre = route.query.genre || DEFAULT_GENRE
+    const page = toPage(route.query.page)
+    if (route.query.genre !== genre || route.query.page !== String(page)) {
+      return redirect(route.path, { ...route.query, genre, page })
+    }
+    try {
+      const category = await $axios.$get(`/genre/movie/list?api_key=${process.env.apiKey}&language=en-US`, { progress: false })
+      const movies = await $axios.$get(`/discover/movie?api_key=${process.env.apiKey}&language=en-US&with_genres=${encodeURIComponent(genre)}&page=${page}`)
+      return {
+        categorys: category.genres.filter(genre => genre.name !== 'Documentary'),
+        movies: movies.results.filter(movie => movie.poster_path !== null),
+        page: movies
+      }
+    } catch (err) {
+      error(errorPage(err))
     }
   },
   methods: {

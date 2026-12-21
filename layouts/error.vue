@@ -1,7 +1,10 @@
 <template>
   <div class="error container">
     <div class="min-vh-100 d-flex flex-column align-items-center justify-content-center">
-      <lottie :width="400" :height="400" :options="lottieOptions" v-on:animCreated="handleAnimation" class="img-fluid lottie" />
+      <client-only>
+        <lottie :width="400" :height="400" :options="lottieOptions" v-on:animCreated="handleAnimation" class="img-fluid lottie" />
+        <div slot="placeholder" class="img-fluid lottie lottie-placeholder" />
+      </client-only>
       <div class="message text-center">
         <span>404</span>  
         <p class="mb-0">It looks like you are lost</p>
@@ -13,7 +16,6 @@
 </template>
 
 <script>
-import lottie from 'vue-lottie/src/lottie.vue'
 import * as animationData from "~/assets/astronaut.json";
 
 export default {
@@ -29,7 +31,9 @@ export default {
     };
   },
   components: {
-    lottie
+    // lottie-web touches window at import time, and Node 21+ has a global
+    // navigator that makes it think it runs in a browser, so load it client-side only.
+    lottie: () => import('vue-lottie/src/lottie.vue')
   },
   methods: {
     handleAnimation: function (anim) {
@@ -49,6 +53,12 @@ export default {
 .lottie {
   max-width: 250px;
   filter: drop-shadow(0 .75rem 1rem rgb(0 0 0 / 25%));
+}
+
+.lottie-placeholder {
+  width: 400px;
+  height: 400px;
+  margin: 0 auto;
 }
 
 .message {

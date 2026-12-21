@@ -21,6 +21,8 @@
 </template>
 
 <script>
+import { errorPage } from '~/utils/tmdb'
+
 export default {
   head() {
     return {
@@ -32,7 +34,7 @@ export default {
       isOpen: null,
     }
   },
-  async asyncData({ $axios, route, redirect }) {
+  async asyncData({ $axios, route, error }) {
     try {
       const { id } = route.params
       const movie = await $axios.$get(
@@ -60,8 +62,8 @@ export default {
         trailer: trailer.results.find((trailer) => trailer.type === 'Trailer') || '',
         recommended: recommend.results.filter(recom => recom.poster_path !== null),
       }
-    } catch (error) {
-      redirect('/error')
+    } catch (err) {
+      error(errorPage(err))
     }
   },
   methods: {

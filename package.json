@@ -2,6 +2,9 @@
   "name": "movie-list",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "nuxt",
     "build": "nuxt build",
@@ -36,7 +39,6 @@
     "@nuxtjs/color-mode": "^2.1.1",
     "@nuxtjs/style-resources": "^1.2.1",
     "eslint-config-prettier": "^8.3.0",
-    "fibers": "^5.0.0",
     "prettier": "^2.5.1",
     "sass": "^1.45.0",
     "sass-loader": "^10.2.0"
